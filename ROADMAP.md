@@ -15,7 +15,7 @@ G4 are closed below, on the runs and on the reading of the body against the repo
 and 3.4 did not close it: one maintainer wrote both callers. Every claim here names the run or
 the file it was read from.
 
-Last updated: 2026-12-09T22:40Z (ci: add the supply-chain malware scan gate)
+Last updated: 2026-12-17T13:04Z (test(render_report): pin decode_state, sort_findings, fit_body, row_indexes boundary behaviour)
 rather than three, because a contributor who picked up two of them learned no format at all. The
 organization's `ISSUE_CONTRACT.md` in `posture-sec/.github` defines PI-1: a marker line naming the
 repository, the roadmap row, the kind and the wave tier, then nine numbered sections in the order a
@@ -819,6 +819,30 @@ it is why this repository's value right now is the plumbing rather than the find
   a missing required field and a non-dict entry still return `None` (no previous state);
   `tests/test_state_validation.py` covers both raise paths, all None-returning paths, and second-
   entry validation. **Issue:** #58.
+- [x] **9.70** Pin `decode_state` boundary behaviour in `scripts/render_report.py:234`.
+  Done-when: `tests/test_scripts_render_reportpy_decode_state.py` exercises `decode_state()`
+  with boundary inputs (empty text, absent marker, empty marker payload, non-list payload,
+  non-dict entry, missing required field, empty-list payload, unpadded base64, last marker
+  wins, invalid severity and fingerprint refusing with their exact messages) and a
+  representative encoded marker, using stdlib only and no network. **Issue:** #240.
+- [x] **9.71** Pin `sort_findings` boundary behaviour in `scripts/render_report.py:278`.
+  Done-when: `tests/test_scripts_render_reportpy_sort_findings.py` exercises `sort_findings()`
+  with boundary inputs (empty list, single finding, high sorting before warn, ties broken by
+  rule then account then fingerprint, case-sensitive lexicographic rule order, input list not
+  mutated, duplicate entries preserved) and a representative mixed-severity table, using
+  stdlib only and no network. **Issue:** #241.
+- [x] **9.72** Pin `fit_body` boundary behaviour in `scripts/render_report.py:285`.
+  Done-when: `tests/test_scripts_render_reportpy_fit_body.py` exercises `fit_body()` with
+  boundary inputs (empty body, body exactly at and one character over the 65536 ceiling,
+  single-row drop with the notice inserted before the marker, sixteen-row block drop of two,
+  exact row prefixes only, dropped rows without a marker inserting no notice) and a
+  representative small body, using stdlib only and no network. **Issue:** #242.
+- [x] **9.73** Pin `row_indexes` boundary behaviour in `scripts/render_report.py:296`.
+  Done-when: `tests/test_scripts_render_reportpy_row_indexes.py` exercises `row_indexes()`
+  (read from its nested code object without changing production code) with boundary inputs
+  (empty lines, lines without finding rows, exact `| high |` and `| warn |` prefixes with near
+  matches rejected, inline pipes) and a representative rendered table slice, using stdlib only
+  and no network. **Issue:** #243.
 ## 6. Gates
 
 - [x] **G1** CI green on `main`: `ci / python` passing on the merged commit, and
@@ -884,7 +908,7 @@ it is why this repository's value right now is the plumbing rather than the find
 | 1 | The action | 11 | 11 | 100% |
 | 2 | Public shape | 12 | 13 | 92% |
 | 3 | Real use | 8 | 8 | 100% |
-| 9 (backlog) | Backlog, not scheduled | 70 | 71 | 99% |
+| 9 (backlog) | Backlog, not scheduled | 74 | 75 | 99% |
 | **All phases** | **Readiness total** | **38** | **39** | **97%** |
 | Gates | G1 to G5 | 4 | 5 | 80% |
 <!-- PROGRESS:END -->
@@ -893,6 +917,7 @@ it is why this repository's value right now is the plumbing rather than the find
 
 | Date (UTC) | Change | Tasks |
 | --- | --- | --- |
+| 2026-12-17T13:04Z | Tasks 9.70 to 9.73 close locally: added focused boundary and representative unit tests for `decode_state`, `sort_findings`, `fit_body`, and the nested `row_indexes` in `scripts/render_report.py` across four new stdlib-only test modules (`tests/test_scripts_render_reportpy_decode_state.py`, `tests/test_scripts_render_reportpy_sort_findings.py`, `tests/test_scripts_render_reportpy_fit_body.py`, `tests/test_scripts_render_reportpy_row_indexes.py`), adding 35 test cases without touching production code, escaping, or the hidden state comment. | 9.70, 9.71, 9.72, 9.73 |
 | 2026-11-28T12:55Z | Replace unverified Run 1 (`132891045102` / ledger `65434172`) in `docs/MAINNET_RUN.md` and align 3.3/3.8 notes with a verified live `stellar-gauge check` mainnet run at ledger `65716863` (commit `3a2aad12088d61541c53fb33bcba4b40fa440b93`, `2026-11-28T12:53:16Z`, exit 0, 1 info finding) and explicitly document that `watch.yml` runs on testnet under D-03. | 3.3, 3.8 |
 | 2026-11-25 | Task 3.8 closes: record Tuesday 2026-11-10 scheduled run proof (Run 42826185995, Job 129863979977), verify fallback leave-alone path with no inputs context; earlier 65434172 note in `docs/MAINNET_RUN.md` superseded on 2026-11-28. | 3.8 |
 | 2026-11-25 | Merged dependabot PR #178: routine dependency bump, merged after the roadmap gate asked for this row. No task changes and no behaviour change; the pinned tool and action versions move together. | none ticked |
